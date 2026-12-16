@@ -95,8 +95,12 @@ export default function Contact() {
             trigger,
             start: "top bottom",
             end: "bottom top",
-            onLeave: () => anim.pause(0),
-            onLeaveBack: () => anim.pause(0),
+            onLeave: () => {
+              if (!root.current?.contains(document.activeElement)) anim.pause(0);
+            },
+            onLeaveBack: () => {
+              if (!root.current?.contains(document.activeElement)) anim.pause(0);
+            },
           });
         };
 

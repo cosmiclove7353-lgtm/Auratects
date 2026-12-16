@@ -8,11 +8,15 @@ import { useGSAP } from "@gsap/react";
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, Flip, SplitText, useGSAP);
   gsap.defaults({ ease: "power3.out" });
-  // Mobile browser chrome and orientation changes alter the usable viewport.
-  // Mobile keyboards and browser chrome resize the visual viewport without a
-  // layout change. Refreshing a preceding pinned section for those events can
-  // restore its scroll position over the active Contact form.
-  ScrollTrigger.config({ ignoreMobileResize: window.matchMedia("(max-width: 767px)").matches });
+  // Mobile keyboards shrink innerHeight by >25%, bypassing GSAP's ignoreMobileResize
+  // threshold and triggering a ScrollTrigger.refresh() that collapses preceding pin spacers.
+  // On touch devices, disable automatic resize refreshes and let SmoothScroll refresh only
+  // on genuine width or orientation changes.
+  const isTouch = window.matchMedia("(hover: none), (pointer: coarse), (max-width: 1024px)").matches;
+  ScrollTrigger.config({
+    ignoreMobileResize: true,
+    ...(isTouch ? { autoRefreshEvents: "visibilitychange,DOMContentLoaded,load" } : {}),
+  });
 }
 
 export { gsap, ScrollTrigger, Flip, SplitText, useGSAP };

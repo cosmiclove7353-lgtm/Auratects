@@ -18,28 +18,35 @@ export default function SmoothScroll() {
 
     // Native scrolling is more reliable for touch + ScrollTrigger pinning. Lenis
     // remains enabled for fine-pointer desktop devices where its interpolation is useful.
-    const touch = window.matchMedia("(hover: none), (pointer: coarse)");
-    const mobile = window.matchMedia("(max-width: 767px)");
+    const touch = window.matchMedia("(hover: none), (pointer: coarse), (max-width: 1024px)");
     if (prefersReduced() || touch.matches) {
+      // Configure ScrollTrigger after its core initializes so GSAP's own resize
+      // listener (and 25% ignoreMobileResize threshold) cannot fire on keyboard open.
+      ScrollTrigger.config({
+        ignoreMobileResize: true,
+        autoRefreshEvents: "visibilitychange,DOMContentLoaded,load",
+      });
       // Do not refresh pinned ScrollTriggers when the mobile keyboard or browser
-      // chrome changes the visual viewport. An orientation change is a genuine
-      // layout change and remains safe to refresh after it has settled.
-      const onOrientationChange = () => window.setTimeout(refresh, 80);
-      if (mobile.matches) {
-        window.addEventListener("orientationchange", onOrientationChange);
-      } else {
-        // Preserve the existing tablet refresh behavior.
-        window.visualViewport?.addEventListener("resize", onOrientationChange);
-        window.addEventListener("orientationchange", onOrientationChange);
-      }
+      // chrome changes only viewport height. Only refresh on genuine layout-width
+      // changes or orientation changes, and never while typing in Contact.
+      let lastWidth = window.innerWidth;
+      let timer = 0;
+      const scheduleRefresh = (forceWidth = false) => {
+        if (document.activeElement?.closest("#contact")) return;
+        if (!forceWidth && window.innerWidth === lastWidth) return;
+        lastWidth = window.innerWidth;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(refresh, 120);
+      };
+      const onResize = () => scheduleRefresh(false);
+      const onOrientationChange = () => scheduleRefresh(true);
+      window.addEventListener("resize", onResize);
+      window.addEventListener("orientationchange", onOrientationChange);
       return () => {
+        window.clearTimeout(timer);
         window.removeEventListener("load", refresh);
-        if (mobile.matches) {
-          window.removeEventListener("orientationchange", onOrientationChange);
-        } else {
-          window.visualViewport?.removeEventListener("resize", onOrientationChange);
-          window.removeEventListener("orientationchange", onOrientationChange);
-        }
+        window.removeEventListener("resize", onResize);
+        window.removeEventListener("orientationchange", onOrientationChange);
       };
     }
 
