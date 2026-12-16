@@ -42,7 +42,7 @@ export const contact = {
   email: "hello@auratects.com", // PLACEHOLDER
   phone: "+91 88843 54733",
   // Official WhatsApp number in international digits-only format.
-  whatsappNumber: "918884354733",
+  whatsappNumber: "918310267353",
   address: ["Studio address", "City, State — PIN"], // PLACEHOLDER
   hours: "Mon – Sat · 10:00 – 19:00",
   socials: [
