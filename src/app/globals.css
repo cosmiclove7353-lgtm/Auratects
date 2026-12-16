@@ -1025,7 +1025,9 @@ html[data-theme="dark"] .pr__frame img[src*="stage-sketch"], html[data-theme="da
   .ab__group-img { max-width: 100%; max-height: min(52svh, 420px); }
 }
 @media (max-width: 767px) {
-  .ab__pin { height: 100dvh; min-height: 0; padding: calc(var(--nav-h) + var(--cell) * 0.75) var(--pad) calc(var(--cell) * 1.4) var(--pad); gap: calc(var(--cell) * 0.75); }
+  /* Keep the preceding pinned section's spacer stable when Android/iOS shrinks
+     the dynamic viewport for the Contact form keyboard. */
+  .ab__pin { height: 100svh; min-height: 0; padding: calc(var(--nav-h) + var(--cell) * 0.75) var(--pad) calc(var(--cell) * 1.4) var(--pad); gap: calc(var(--cell) * 0.75); }
   .ab__intro { display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; padding: calc(var(--cell) * 1.0) 0 calc(var(--cell) * 1.4); gap: 8px; }
   .ab__intro-m-top { display: block; flex: 0 0 auto; align-self: flex-start; text-align: left; font-size: clamp(30px, 8.5vw, 42px); line-height: 0.98; letter-spacing: -0.05em; font-weight: 460; color: #f5f3ee; z-index: 2; }
   .ab__intro-visual { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
