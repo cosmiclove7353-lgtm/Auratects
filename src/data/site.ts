@@ -46,7 +46,7 @@ export const contact = {
   address: ["Studio address", "City, State — PIN"], // PLACEHOLDER
   hours: "Mon – Sat · 10:00 – 19:00",
   socials: [
-    { label: "Instagram", href: "https://instagram.com/" },
+    { label: "Instagram", href: "https://instagram.com/auratects" },
     { label: "LinkedIn", href: "https://linkedin.com/" },
     { label: "Behance", href: "https://behance.net/" },
     { label: "Pinterest", href: "https://pinterest.com/" },
