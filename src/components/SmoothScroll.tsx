@@ -19,14 +19,27 @@ export default function SmoothScroll() {
     // Native scrolling is more reliable for touch + ScrollTrigger pinning. Lenis
     // remains enabled for fine-pointer desktop devices where its interpolation is useful.
     const touch = window.matchMedia("(hover: none), (pointer: coarse)");
+    const mobile = window.matchMedia("(max-width: 767px)");
     if (prefersReduced() || touch.matches) {
-      const onViewportChange = () => window.setTimeout(refresh, 80);
-      window.visualViewport?.addEventListener("resize", onViewportChange);
-      window.addEventListener("orientationchange", onViewportChange);
+      // Do not refresh pinned ScrollTriggers when the mobile keyboard or browser
+      // chrome changes the visual viewport. An orientation change is a genuine
+      // layout change and remains safe to refresh after it has settled.
+      const onOrientationChange = () => window.setTimeout(refresh, 80);
+      if (mobile.matches) {
+        window.addEventListener("orientationchange", onOrientationChange);
+      } else {
+        // Preserve the existing tablet refresh behavior.
+        window.visualViewport?.addEventListener("resize", onOrientationChange);
+        window.addEventListener("orientationchange", onOrientationChange);
+      }
       return () => {
         window.removeEventListener("load", refresh);
-        window.visualViewport?.removeEventListener("resize", onViewportChange);
-        window.removeEventListener("orientationchange", onViewportChange);
+        if (mobile.matches) {
+          window.removeEventListener("orientationchange", onOrientationChange);
+        } else {
+          window.visualViewport?.removeEventListener("resize", onOrientationChange);
+          window.removeEventListener("orientationchange", onOrientationChange);
+        }
       };
     }
 

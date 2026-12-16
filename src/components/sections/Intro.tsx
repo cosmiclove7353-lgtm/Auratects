@@ -18,6 +18,7 @@ export default function Intro() {
   const root = useRef<HTMLElement>(null);
   const videoOverlay = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const videoMaskRef = useRef<HTMLDivElement>(null);
   const handoffRef = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>("pending");
   const startedTransition = useRef(false);
@@ -35,6 +36,8 @@ export default function Intro() {
     const navItems = document.querySelector<HTMLElement>(".nav__items");
     const navImg = document.querySelector<HTMLElement>(".nav__logo img");
     const overlay = videoOverlay.current;
+    const videoEl = videoRef.current;
+    const videoMask = videoMaskRef.current;
     const handoff = handoffRef.current;
 
     const startDrift = () => {
@@ -117,37 +120,75 @@ export default function Intro() {
       },
     });
 
-    // Brief hold on final completed logo frame, then prepare centered symbol handoff
-    tl.to({}, { duration: 0.32 });
+    // Brief hold on final completed logo frame, then seamlessly hand off the exact centered symbol
+    tl.to({}, { duration: 0.25 });
 
-    if (handoff && navImg) {
-      gsap.set(handoff, { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 1, transformOrigin: "50% 50%" });
+    if (handoff && navImg && videoEl) {
+      const vRect = videoEl.getBoundingClientRect();
+      const natW = videoEl.videoWidth || 1920;
+      const natH = videoEl.videoHeight || 1080;
+      const fitScale = Math.min(vRect.width / natW, vRect.height / natH);
+      const renderedW = natW * fitScale;
+      const renderedH = natH * fitScale;
+      const renderedLeft = vRect.left + (vRect.width - renderedW) / 2;
+      const renderedTop = vRect.top + (vRect.height - renderedH) / 2;
+
+      const symLeft = renderedLeft + renderedW * (618 / 1920);
+      const symTop = renderedTop + renderedH * (277 / 1080);
+      const symWidth = renderedW * (655 / 1920);
+
+      if (videoMask) {
+        gsap.set(videoMask, {
+          left: renderedLeft + renderedW * (650 / 1920),
+          top: renderedTop + renderedH * (265 / 1080),
+          width: renderedW * (630 / 1920),
+          height: renderedH * (494 / 1080),
+          autoAlpha: 0,
+        });
+      }
+
+      gsap.set(handoff, {
+        left: symLeft,
+        top: symTop,
+        width: symWidth,
+        xPercent: 0,
+        yPercent: 0,
+        x: 0,
+        y: 0,
+        scale: 1,
+        transformOrigin: "50% 50%",
+        autoAlpha: 0,
+      });
+
       const target = navImg.getBoundingClientRect();
       const start = handoff.getBoundingClientRect();
       const dx = target.left + target.width / 2 - (start.left + start.width / 2);
       const dy = target.top + target.height / 2 - (start.top + start.height / 2);
       const targetScale = start.width > 0 ? target.width / start.width : 0.25;
 
-      tl.fromTo(handoff, { autoAlpha: 0, xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 1 }, { autoAlpha: 1, duration: 0.25, ease: "power1.out" }, 0.32)
-        .to(handoff, { xPercent: -50, yPercent: -50, x: dx, y: dy, scale: targetScale, duration: 1.05, ease: "expo.inOut" }, 0.45)
+      // Instant 1:1 swap on the exact same tick: cover the video's static symbol and show the animated symbol
+      tl.set(handoff, { autoAlpha: 1 }, 0.25);
+      if (videoMask) tl.set(videoMask, { autoAlpha: 1 }, 0.25);
+
+      tl.to(handoff, { x: dx, y: dy, scale: targetScale, duration: 1.1, ease: "expo.inOut" }, 0.25)
         .call(() => {
           store.set({ logoDocked: true });
-        }, [], 1.48)
-        .set(handoff, { autoAlpha: 0 }, 1.5);
+        }, [], 1.35)
+        .set(handoff, { autoAlpha: 0 }, 1.4);
     } else {
       tl.call(() => store.set({ logoDocked: true }), [], 0.9);
     }
 
     if (overlay) {
-      tl.to(overlay, { autoAlpha: 0, duration: 0.95, ease: "power2.inOut" }, 0.38);
+      tl.to(overlay, { autoAlpha: 0, duration: 0.9, ease: "power2.inOut" }, 0.28);
     }
 
-    tl.to(bg, { autoAlpha: 1, duration: 1.15, ease: "power2.out" }, 0.42)
-      .to(bgImg, { scale: 1, duration: 1.5, ease: "power2.out" }, 0.42)
-      .to(navItems, { autoAlpha: 1, x: 0, duration: 0.85, ease: "power3.out" }, 0.95)
-      .to(lines, { yPercent: 0, duration: 1.05, stagger: 0.14, ease: "power4.out" }, 0.85)
-      .to(asideLine, { scaleX: 1, duration: 0.85, ease: "power3.inOut" }, 1.15)
-      .to(aside, { autoAlpha: 1, y: 0, duration: 0.85, ease: "power3.out" }, 1.2);
+    tl.to(bg, { autoAlpha: 1, duration: 1.15, ease: "power2.out" }, 0.32)
+      .to(bgImg, { scale: 1, duration: 1.5, ease: "power2.out" }, 0.32)
+      .to(navItems, { autoAlpha: 1, x: 0, duration: 0.85, ease: "power3.out" }, 0.85)
+      .to(lines, { yPercent: 0, duration: 1.05, stagger: 0.14, ease: "power4.out" }, 0.78)
+      .to(asideLine, { scaleX: 1, duration: 0.85, ease: "power3.inOut" }, 1.05)
+      .to(aside, { autoAlpha: 1, y: 0, duration: 0.85, ease: "power3.out" }, 1.1);
   };
 
   useIso(() => {
@@ -168,7 +209,6 @@ export default function Intro() {
     } else {
       store.set({ logoDocked: false });
       setPhase("playing");
-      html.classList.remove("intro-pending");
       getLenis()?.stop();
     }
 
@@ -201,6 +241,7 @@ export default function Intro() {
     return () => {
       mm.revert();
       driftRef.current?.kill();
+      html.classList.remove("intro-pending");
       getLenis()?.start();
       store.set({ logoDocked: true });
     };
@@ -274,13 +315,22 @@ export default function Intro() {
             onEnded={handleVideoEnded}
             onError={handleVideoError}
           />
+          <div ref={videoMaskRef} className="intro-video__mask" />
         </div>
       )}
 
       {showOverlay && (
         <div ref={handoffRef} className="intro__handoff" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={asset("brand/auratects-symbol-900.webp")} alt="" width={1872} height={1384} />
+          <img
+            src={asset("brand/auratects-symbol-900.webp")}
+            alt=""
+            width={1872}
+            height={1384}
+            loading="eager"
+            fetchPriority="high"
+            decoding="sync"
+          />
         </div>
       )}
 

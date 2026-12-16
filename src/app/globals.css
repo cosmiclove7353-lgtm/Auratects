@@ -250,13 +250,48 @@ html.intro-pending .hud { opacity: 0; visibility: hidden; }
   object-fit: contain;
   display: block;
 }
+.intro-video__mask {
+  position: fixed;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  background: #e4e2d8;
+  border-radius: 36px;
+  box-shadow: 0 0 20px 10px #e4e2d8;
+}
+
+@media (max-width: 1024px) {
+  .intro-video {
+    height: 100dvh;
+    background: linear-gradient(to bottom, #e2e0d6 0%, #deddd2 50%, #d9d8cd 100%);
+  }
+  .intro-video__player {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    transform: scale(1.28);
+    transform-origin: center center;
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%),
+      linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 14%, #000 84%, transparent 100%),
+      linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+
+@media (max-width: 767px) {
+  .intro-video__player {
+    transform: scale(1.45);
+  }
+}
 
 .intro__handoff {
   position: fixed;
-  left: 50%;
-  top: 44%;
-  width: min(27vw, 48svh * 1.352, 420px);
-  transform: translate(-50%, -50%);
+  left: 0;
+  top: 0;
   z-index: 225;
   pointer-events: none;
   visibility: hidden;

@@ -71,8 +71,15 @@ export default function Contact() {
       const q = gsap.utils.selector(root);
       const word = q(".ft__word--static")[0] as HTMLElement;
       const fit = () => window.innerWidth < 900 && word && fitText(word, 600);
+      let layoutWidth = window.innerWidth;
+      const onResize = () => {
+        // Ignore visual-viewport-only resizes caused by mobile keyboard/chrome.
+        if (window.innerWidth === layoutWidth) return;
+        layoutWidth = window.innerWidth;
+        fit();
+      };
       fit();
-      window.addEventListener("resize", fit);
+      window.addEventListener("resize", onResize);
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
         const makeReplayable = (trigger: HTMLElement | undefined, anim: gsap.core.Animation, start = "top 80%") => {
@@ -128,7 +135,7 @@ export default function Contact() {
         );
         makeReplayable(q(".ft")[0] as HTMLElement | undefined, wordAnim, "top 92%");
       });
-      return () => window.removeEventListener("resize", fit);
+      return () => window.removeEventListener("resize", onResize);
     },
     { scope: root }
   );
