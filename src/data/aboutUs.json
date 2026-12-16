@@ -1,0 +1,69 @@
+{
+  "members": [
+    {
+      "id": "member-01",
+      "name": "Ar. Amulya Kattimani",
+      "designation": "Founder & Design Director",
+      "image": "/about-us/amulya_ma'am.png",
+      "order": 1,
+      "imagePosition": "center bottom",
+      "imageScale": 1,
+      "description": "Ar. Amulya Kattimani brings over five years of architectural experience to AurAtects, with a design philosophy rooted in simplicity, functionality, and human connection.\n\nHer approach explores the interplay of materiality, light, and space, balancing function, economy, and emotion to create meaningful, timeless architecture.\n\nHer portfolio spans hospitality, commercial, and bespoke residential projects across India, Canada, and the Caribbean Islands."
+    },
+    {
+      "id": "member-02",
+      "name": "Team Member 02 — Demo",
+      "designation": "Senior Architect — Demo Entry",
+      "image": "/about-us/1.png",
+      "order": 2,
+      "imagePosition": "center bottom",
+      "imageScale": 1,
+      "description": "Demo entry for Member 02. Replace with team member name, designation, portrait, and bio in src/data/aboutUs.json."
+    },
+    {
+      "id": "member-03",
+      "name": "Team Member 03 — Demo",
+      "designation": "Interior Design Lead — Demo Entry", 
+      "image": "/about-us/2.png",
+      "order": 3,
+      "imagePosition": "center bottom",
+      "imageScale": 1,
+      "description": "Demo entry for Member 03. Replace with team member name, designation, portrait, and bio in src/data/aboutUs.json."
+    },
+    {
+      "id": "member-04",
+      "name": "Team Member 04 — Demo",
+      "designation": "Project Architect — Demo Entry",
+      "image": "/about-us/3.png",
+      "order": 4,
+      "imagePosition": "center bottom",
+      "imageScale": 1,
+      "description": "Demo entry for Member 04. Replace with team member name, designation, portrait, and bio in src/data/aboutUs.json."
+    },
+    {
+      "id": "member-05",
+      "name": "Team Member 05 — Demo",
+      "designation": "Architectural Visualizer — Demo Entry",
+      "image": "/about-us/4.png",
+      "order": 5,
+      "imagePosition": "center bottom",
+      "imageScale": 1,
+      "description": "Demo entry for Member 05. Replace with team member name, designation, portrait, and bio in src/data/aboutUs.json."
+    },
+    {
+      "id": "member-06",
+      "name": "Team Member 06 — Demo",
+      "designation": "Design Associate — Demo Entry",
+      "image": "/about-us/5.png",
+      "order": 6,
+      "imagePosition": "center bottom",
+      "imageScale": 1,
+      "description": "Demo entry for Member 06. Replace with team member name, designation, portrait, and bio in src/data/aboutUs.json."
+    }
+  ],
+  "group": {
+    "heading": "Together, we shape spaces.",
+    "image": "/about-us/image.jpg",
+    "alt": "The Auratects team"
+  }
+}
